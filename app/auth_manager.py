@@ -1,6 +1,7 @@
 
 import os
 
+import streamlit as st
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
@@ -11,11 +12,29 @@ from supabase import create_client, Client
 
 load_dotenv()
 
-SUPABASE_URL = os.getenv("SUPABASE_URL")
-SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
-# Local Streamlit application URL
-REDIRECT_URL = "http://localhost:8560"
+def get_config(key: str):
+    """Read configuration from local .env or Streamlit Secrets."""
+
+    value = os.getenv(key)
+
+    if value:
+        return value
+
+    try:
+        return st.secrets.get(key)
+    except Exception:
+        return None
+
+
+SUPABASE_URL = get_config("SUPABASE_URL")
+SUPABASE_KEY = get_config("SUPABASE_KEY")
+
+# Local application redirect URL
+REDIRECT_URL = os.getenv(
+    "REDIRECT_URL",
+    "http://localhost:8560"
+)
 
 
 # ==========================================
